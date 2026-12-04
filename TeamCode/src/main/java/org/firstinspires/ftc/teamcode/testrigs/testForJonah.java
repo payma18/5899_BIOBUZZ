@@ -34,10 +34,7 @@ public class testForJonah extends LinearOpMode {
         test.setPower(testPower);
         */
         while(opModeIsActive()){
-            test.setPower(gamepad1.right_stick_y * 1);
-        }
-        while(opModeIsActive()){
-            test.setPower(gamepad1.left_stick_y * 2);
+            test.setPower(gamepad1.right_stick_y * 2);
         }
     }
     public void buildTelemetry(){

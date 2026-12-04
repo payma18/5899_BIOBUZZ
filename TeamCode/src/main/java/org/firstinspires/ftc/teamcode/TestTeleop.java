@@ -19,7 +19,7 @@ public class TestTeleop extends LinearOpMode {
     private Servo lowerTransfer;
     private Servo upperTransfer;
     VoltageSensor battery;
-    private Servo flower;
+    //private Servo flower;
     enum FlywheelState {RAMP, HOLD, DOWN};
     FlywheelState state = FlywheelState.RAMP;
     private DcMotorEx flywheel;
@@ -117,7 +117,7 @@ public class TestTeleop extends LinearOpMode {
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         flywheel.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
         flywheel.setDirection(DcMotorEx.Direction.FORWARD); // pick the correct one
-        flower = hardwareMap.get(Servo.class,"flower");
+       // flower = hardwareMap.get(Servo.class,"flower");
         timer.reset();
 
         MultipleTelemetry mtelemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
@@ -234,9 +234,9 @@ public class TestTeleop extends LinearOpMode {
             }
 
             //if (gamepad2.b) {
-                flower.setPosition(0.7);
+            //    flower.setPosition(0.7);
             //}else{
-                flower.setPosition(1.0);
+             //   flower.setPosition(1.0);
             //}
             mtelemetry.addData("target", targetRPM);
             mtelemetry.addData("RPM", smoothedRPM);
