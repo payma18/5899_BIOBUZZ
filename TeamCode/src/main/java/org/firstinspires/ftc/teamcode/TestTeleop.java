@@ -6,15 +6,15 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.*;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.robotcore.util.Range;   //hi
+import com.qualcomm.robotcore.util.Range;
 
 
 @TeleOp(name="TestTeleop", group="Linear OpMode")
 public class TestTeleop extends LinearOpMode {
-    private DcMotor leftFrontDrive;
-    private DcMotor leftBackDrive;
-    private DcMotor rightFrontDrive;
-    private DcMotor rightBackDrive;
+    private DcMotor front_left_drive;
+    private DcMotor back_left_drive;
+    private DcMotor front_right_drive;
+    private DcMotor back_right_drive;
     private DcMotor intake;
     private Servo lowerTransfer;
     private Servo upperTransfer;
@@ -129,25 +129,25 @@ public class TestTeleop extends LinearOpMode {
 
         // Initialize the hardware variables; Note that the name in quotes corresponds
         // to the name assigned in the robot configuration
-        leftFrontDrive = hardwareMap.get(DcMotor.class, "leftFrontDrive");
-        leftBackDrive = hardwareMap.get(DcMotor.class, "leftBackDrive");
-        rightFrontDrive = hardwareMap.get(DcMotor.class, "rightFrontDrive");
-        rightBackDrive = hardwareMap.get(DcMotor.class, "rightBackDrive");
+        front_left_drive = hardwareMap.get(DcMotor.class, "front_Left_Drive");
+        back_left_drive = hardwareMap.get(DcMotor.class, "back_Left_Drive");
+        front_right_drive = hardwareMap.get(DcMotor.class, "front_Right_Drive");
+        back_right_drive = hardwareMap.get(DcMotor.class, "back_Right_Drive");
 
         intake = hardwareMap.get(DcMotor.class, "intake");
 
         lowerTransfer = hardwareMap.get(Servo.class, "lower");
         upperTransfer = hardwareMap.get(Servo.class, "upper");
 
-        leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
-        leftBackDrive.setDirection(DcMotor.Direction.REVERSE);
-        rightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
-        rightBackDrive.setDirection(DcMotor.Direction.FORWARD);
+        front_left_drive.setDirection(DcMotor.Direction.FORWARD);
+        back_left_drive.setDirection(DcMotor.Direction.REVERSE);
+        front_right_drive.setDirection(DcMotor.Direction.REVERSE);
+        back_right_drive.setDirection(DcMotor.Direction.FORWARD);
 
-        leftFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        leftBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        rightFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        rightBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        front_left_drive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        back_left_drive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        front_right_drive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        back_right_drive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         waitForStart();
 
@@ -179,15 +179,15 @@ public class TestTeleop extends LinearOpMode {
                 rightBackPower /= max;
             }
 
+            /*
             //leftFrontPower  = gamepad1.x ? 1.0 : 0.0;  // X gamepad
             //leftBackPower   = gamepad1.a ? 1.0 : 0.0;  // A gamepad
             //rightFrontPower = gamepad1.y ? 1.0 : 0.0;  // Y gamepad
             //rightBackPower  = gamepad1.b ? 1.0 : 0.0;  // B gamepad
 
-            /*
             // half speed controls
             if (gamepad1.a) {
-                if (keyA == false) {
+                if (keyA == false) {f
                     keyA = !keyA;
                     switch ((int) (speed * 10)) {
                         case 10:
@@ -218,10 +218,10 @@ public class TestTeleop extends LinearOpMode {
             }
             */
 
-            leftFrontDrive.setPower(leftFrontPower * speed * invDir);
-            leftBackDrive.setPower(leftBackPower * speed * invDir);
-            rightFrontDrive.setPower(rightFrontPower * speed * invDir);
-            rightBackDrive.setPower(rightBackPower * speed * invDir);
+            front_left_drive.setPower(leftFrontPower * speed * invDir);
+            back_left_drive.setPower(leftBackPower * speed * invDir);
+            front_right_drive.setPower(rightFrontPower * speed * invDir);
+            back_right_drive.setPower(rightBackPower * speed * invDir);
 
             intake.setPower(gamepad2.right_trigger);
             lowerTransfer.setPosition(0.5 - (0.5 * gamepad2.left_trigger));
@@ -233,11 +233,13 @@ public class TestTeleop extends LinearOpMode {
                 upperTransfer.setPosition(-1);
             }
 
-            //if (gamepad2.b) {
+            /*
+            if (gamepad2.b) {
                 flower.setPosition(0.7);
-            //}else{
+            }else{
                 flower.setPosition(1.0);
-            //}
+            }
+             */
             mtelemetry.addData("target", targetRPM);
             mtelemetry.addData("RPM", smoothedRPM);
             mtelemetry.addData("Power", correctPow);

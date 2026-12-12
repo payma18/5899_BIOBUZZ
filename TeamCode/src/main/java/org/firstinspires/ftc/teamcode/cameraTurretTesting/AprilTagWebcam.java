@@ -28,20 +28,16 @@ public class AprilTagWebcam {
     public void init(HardwareMap hwMap, Telemetry telemetry) {
         this.telemetry = telemetry;
 
+        // Create the AprilTag processor
         aprilTagProcessor = new AprilTagProcessor.Builder()
-                .setDrawTagID(false)
-                .setDrawTagOutline(false)
-                .setDrawAxes(false)
-                .setDrawCubeProjection(false)
-                .setOutputUnits(DistanceUnit.CM, AngleUnit.DEGREES)
-                .setNumThreads(1)
                 .build();
 
         VisionPortal.Builder builder = new VisionPortal.Builder();
-        builder.setCamera(hwMap.get(WebcamName.class, "Webcam 1"));
-        builder.setCameraResolution(new Size(640, 480));
-        builder.enableLiveView(false);
 
+        builder.setCamera(hwMap.get(WebcamName.class, "Webcam 1"));
+        builder.setStreamFormat(VisionPortal.StreamFormat.MJPEG);
+        builder.setCameraResolution(new Size(1280, 800));
+        builder.enableLiveView(false);
         builder.addProcessor(aprilTagProcessor);
 
         visionPortal = builder.build();
@@ -84,7 +80,9 @@ public class AprilTagWebcam {
     }
 
     public void update() {
-        detectedTags = aprilTagProcessor.getDetections();
+        if (aprilTagProcessor != null) {
+            detectedTags = aprilTagProcessor.getDetections();
+        }
     }
 
     public List<AprilTagDetection> getDetectedTags() {
@@ -102,7 +100,6 @@ public class AprilTagWebcam {
             telemetry.addLine(String.format("\n==== (ID %d) Unknown", detectedId.id));
             telemetry.addLine(String.format("Center %6.0f %6.0f  (pixels)", detectedId.center.x, detectedId.center.y));
         }
-
     }
 
     public AprilTagDetection getTagBySpecificId(int id) {
@@ -110,8 +107,7 @@ public class AprilTagWebcam {
             if (detection.id == id){
                 return detection;
             }
-        }
-        return null;
+        } return null;
     }
 
     public void stop() {
@@ -119,6 +115,4 @@ public class AprilTagWebcam {
             visionPortal.close();
         }
     }
-
-
 }

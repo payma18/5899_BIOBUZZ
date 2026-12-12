@@ -21,10 +21,10 @@ public class MecanumDrive {
     private boolean isPinpoint;
 
     public void init(@NonNull HardwareMap hwMap, boolean isGoBildaPinpointIMU) {
-        frontLeftMotor = hwMap.get(DcMotor.class, "fl");
-        backLeftMotor = hwMap.get(DcMotor.class, "rl");
-        frontRightMotor = hwMap.get(DcMotor.class, "fr");
-        backRightMotor = hwMap.get(DcMotor.class, "br");
+        frontLeftMotor = hwMap.get(DcMotor.class, "front_left_drive");
+        backLeftMotor = hwMap.get(DcMotor.class, "back_left_drive");
+        frontRightMotor = hwMap.get(DcMotor.class, "front_right_drive");
+        backRightMotor = hwMap.get(DcMotor.class, "back_right_drive");
 
         frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
         backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -63,10 +63,10 @@ public class MecanumDrive {
         }
     }
     public void drive(double forward ,double strafe ,double rotate) {
-        double frontLeftPower = forward + strafe + rotate;
-        double backLeftPower = forward - strafe + rotate;
-        double frontRightPower = forward - strafe - rotate;
-        double backRightPower = forward + strafe - rotate;
+        double frontLeftPower = - forward + strafe + rotate;
+        double backLeftPower = - forward - strafe + rotate;
+        double frontRightPower = - forward - strafe - rotate;
+        double backRightPower = - forward + strafe - rotate;
 
         double maxPower = 1.0;
         double maxSpeed = 1.0;

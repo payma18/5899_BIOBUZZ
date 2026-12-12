@@ -28,8 +28,8 @@ public class AprilTagAutoAlignmentMecanumDriveTrain extends OpMode {
 
     @Override
     public void init() {
-        HardwareMap harwareMap = null;
-        aprilTagWebcam.init(harwareMap, telemetry);
+        int harwareMap = 0;
+        aprilTagWebcam.init(hardwareMap, telemetry);
         drive.init(hardwareMap, false);
 
         telemetry.addLine("Initialized");
@@ -109,6 +109,5 @@ public class AprilTagAutoAlignmentMecanumDriveTrain extends OpMode {
         telemetry.addData("Tuning P", "%.4f (D-pad L/R", kP);
         telemetry.addData("Tuning D", "%.4f (D-pad U/D", kD);
         telemetry.addData("Step Size", "%.4f (B Button)", stepSizes[stepIndex]);
-
     }
 }
