@@ -1,0 +1,222 @@
+package org.firstinspires.ftc.teamcode;
+
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.*;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;   //hi
+
+
+@TeleOp(name="Quali 1 Teleop", group="Linear OpMode")
+public class Quali1Teleop extends LinearOpMode {
+    private DcMotor leftFrontDrive;
+    private DcMotor leftBackDrive;
+    private DcMotor rightFrontDrive;
+    private DcMotor rightBackDrive;
+    private DcMotor turret;
+    private Servo intake;
+    private Servo lowerTransfer;
+    private Servo upperTransfer;
+    private Servo flower;
+    private Servo hood;
+    VoltageSensor battery;
+    enum FlywheelState {RAMP, HOLD, DOWN};
+    FlywheelState state = FlywheelState.RAMP;
+    private DcMotorEx flywheel;
+    final double TICKS_PER_REV = 112;
+
+    ElapsedTime timer = new ElapsedTime();
+
+    ElapsedTime timerTop = new ElapsedTime();
+
+    double batteryVoltage;
+
+    double targetRPM = 0; // TODO: SET
+    double rampingRPM = 0;
+    double maxRPM = 5000; //TODO: find a value
+    double currentRPM, smoothedRPM; // currentRPM from getVelocity will always have noise, so smoothedRPM will make it a little more steady
+    double correctPow, smoothedPow = 1;
+
+    double voltCorr = 1.5;
+    double Kp = 0.009;
+    double Kf = 0.00083;//0.000749;
+    double Kd = 0.0009; //TODO: find;
+    double Ki = 0, integralSum, derivative; // prob won't use ki kd but have in case
+    double error, lastError;
+
+    boolean firstLoop = true;
+
+    public double rpmToPower(double targetRPM, double dt)  {
+
+        //dt = Range.clip(timer.seconds(), 0, 0.05);
+
+        // get encoder pos
+        currentRPM = flywheel.getVelocity() * 60 / TICKS_PER_REV;
+
+        if (firstLoop) { // need a working initial value for smoothedRPM
+            smoothedRPM = currentRPM;
+            firstLoop = false;
+        }
+
+        smoothedRPM = (0.90 * smoothedRPM + 0.1 * currentRPM);
+
+        error = targetRPM - smoothedRPM;
+
+        if (Math.abs(error) < 200) {integralSum +=  (error * dt);} // prevent spiking/windup
+
+        if (dt >= 1e-4) {derivative = (error - lastError) / dt;} // skip if dt is too small because then derivative will be huge
+
+        //correctPow = (Kp * error) + (Ki * integralSum) + (Kd * derivative) + (Kf * targetRPM / batteryVoltage); //13.6 ish at beginning
+        correctPow = (Kp * error) + (Ki * integralSum) + (Kd * derivative) + (Kf * targetRPM * 12.6 / (Math.pow(batteryVoltage, voltCorr)));
+
+        correctPow = Range.clip(correctPow,-1,1);
+        smoothedPow = (smoothedPow * 0.85) + (correctPow * 0.15);
+
+        lastError = error;
+
+        return smoothedPow;
+
+    }
+    public void flywheelUpdate() {
+
+        double dt = timer.seconds();
+        dt = Range.clip(dt, 0.005, 0.05);
+        //double dt = Math.max(dt, 0.005);
+
+        correctPow = rpmToPower(rampingRPM, dt);
+        flywheel.setPower(correctPow);
+
+        timer.reset();
+
+    }
+    public void flywheelHold(){
+
+        batteryVoltage = battery.getVoltage();
+
+        //double dt = Range.clip(timer.seconds(), 0, 0.05);
+        double dt = timer.seconds();
+        dt = Range.clip(dt, 0.005, 0.05);
+
+        correctPow = rpmToPower(targetRPM, dt);
+        flywheel.setPower(correctPow);
+
+        timer.reset();
+
+    }
+    public void flywheelStop(){
+
+        flywheel.setPower(0);
+
+        timer.reset();
+
+    }
+
+    public void runOpMode() {
+
+        battery = hardwareMap.voltageSensor.iterator().next();
+        flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
+        flywheel.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        flywheel.setDirection(DcMotorEx.Direction.FORWARD); // pick the correct one
+        timer.reset();
+
+        MultipleTelemetry mtelemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+
+        double speed = 1.0;      // used to implement half speed; set to full on default
+        boolean invertDir = false; // used to invert drive prompts
+        int invDir = 1;  // used to activate inverted direction
+        boolean keyA = false, keyB = false; // used for toggle keys
+
+        // Initialize the hardware variables; Note that the name in quotes corresponds
+        // to the name assigned in the robot configuration
+        leftFrontDrive  = hardwareMap.get(DcMotor.class, "leftFrontDrive");
+        leftBackDrive   = hardwareMap.get(DcMotor.class, "leftBackDrive");
+        rightFrontDrive = hardwareMap.get(DcMotor.class, "rightFrontDrive");
+        rightBackDrive  = hardwareMap.get(DcMotor.class, "rightBackDrive");
+
+        turret = hardwareMap.get(DcMotor.class, "turret");
+
+        intake        = hardwareMap.get(Servo.class, "intake");
+        lowerTransfer = hardwareMap.get(Servo.class, "lower");
+        upperTransfer = hardwareMap.get(Servo.class, "upper");
+        flower        = hardwareMap.get(Servo.class, "flower");
+        hood          = hardwareMap.get(Servo.class, "hood");
+
+        leftFrontDrive.setDirection(DcMotor.Direction.FORWARD);
+        leftBackDrive.setDirection(DcMotor.Direction.FORWARD);
+        rightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
+        rightBackDrive.setDirection(DcMotor.Direction.REVERSE);
+
+        leftFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        leftBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        waitForStart();
+
+        while (opModeIsActive()) {
+
+            if (gamepad1.dpad_up) targetRPM++;
+            if (gamepad1.dpad_down) targetRPM--;
+
+            if (gamepad1.y) targetRPM = 0;
+
+            flywheelHold();
+
+            double leftFrontPower = -gamepad1.left_stick_y + gamepad1.left_stick_x + gamepad1.right_stick_x;
+            double rightFrontPower = -gamepad1.left_stick_y - gamepad1.left_stick_x - gamepad1.right_stick_x;
+            double leftBackPower = -gamepad1.left_stick_y - gamepad1.left_stick_x + gamepad1.right_stick_x;
+            double rightBackPower = -gamepad1.left_stick_y + gamepad1.left_stick_x - gamepad1.right_stick_x;
+            double max;
+
+            // Normalize the values so no wheel power exceeds 100%.
+            // This ensures that the robot maintains the desired motion.
+            max = Math.max(Math.abs(leftFrontPower), Math.abs(rightFrontPower));
+            max = Math.max(max, Math.abs(leftBackPower));
+            max = Math.max(max, Math.abs(rightBackPower));
+
+            if (max > 1.0) {
+                leftFrontPower /= max;
+                rightFrontPower /= max;
+                leftBackPower /= max;
+                rightBackPower /= max;
+            }
+
+            leftFrontDrive.setPower(leftFrontPower * speed * invDir);
+            leftBackDrive.setPower(leftBackPower * speed * invDir);
+            rightFrontDrive.setPower(rightFrontPower * speed * invDir);
+            rightBackDrive.setPower(rightBackPower * speed * invDir);
+
+            intake.setPosition(0.5 - (0.5 * gamepad1.right_trigger));
+            lowerTransfer.setPosition(0.5 + (0.5 * gamepad1.right_trigger));
+            upperTransfer.setPosition(0.5 - (0.5 * gamepad1.left_trigger));
+
+            if (gamepad1.a) {
+                intake.setPosition(1);
+                lowerTransfer.setPosition(0);
+                upperTransfer.setPosition(0);
+            }
+
+            if (gamepad1.left_bumper) {
+                turret.setPower(0.1);
+            } else if (gamepad1.right_bumper) {
+                turret.setPower(-0.1);
+            } else {
+                turret.setPower(0);
+            }
+
+            if (gamepad1.b) {
+                flower.setPosition(0.178); //TODO: find values
+            } else {
+                flower.setPosition(0.79);
+            }
+
+            mtelemetry.addData("target", targetRPM);
+            mtelemetry.addData("RPM", smoothedRPM);
+            mtelemetry.addData("Power", correctPow);
+            mtelemetry.addData("Used Power", smoothedPow);
+            mtelemetry.update();
+        }
+    }
+}
