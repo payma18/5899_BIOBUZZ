@@ -22,9 +22,9 @@ import org.firstinspires.ftc.teamcode.messages.ThreeDeadWheelInputsMessage;
 @Config
 public final class ThreeDeadWheelLocalizer implements Localizer {
     public static class Params {
-        public double par0YTicks = -2711.958734249124; // y position of the first parallel encoder (in tick units)
-        public double par1YTicks = 2610.857989838296; // y position of the second parallel encoder (in tick units)
-        public double perpXTicks =  -2754.275982779764; // x position of the perpendicular encoder (in tick units)
+        public double par0YTicks =  2498.222428880638; // y position of the first parallel encoder (in tick units)
+        public double par1YTicks = -2795.2090031303037; // y position of the second parallel encoder (in tick units)
+        public double perpXTicks = -2102.1336277854957; // x position of the perpendicular encoder (in tick units)
     }
 
     public static Params PARAMS = new Params();
@@ -49,7 +49,7 @@ public final class ThreeDeadWheelLocalizer implements Localizer {
         //   par0.setDirection(DcMotorSimple.Direction.REVERSE);
         par0.setDirection(DcMotorSimple.Direction.REVERSE);
         par1.setDirection(DcMotorSimple.Direction.REVERSE);
-        perp.setDirection(DcMotorSimple.Direction.FORWARD);
+        perp.setDirection(DcMotorSimple.Direction.REVERSE);
 
         this.inPerTick = inPerTick;
 
